@@ -2,7 +2,7 @@
 
 FastAPI service for the Tharollo AI Next.js prototype. It serves the Sentence-BERT + Linear SVM topic classifier (encoder on ONNX Runtime, no PyTorch at runtime), read-only research summaries, an optional OpenAI-powered website guide, and the shared case store (database).
 
-> **New to the project?** Read the team guide in the frontend repository first: https://github.com/ofentse66759/Tharollo-AI/blob/main/TEAM-GUIDE.md. It covers setup for both repositories, access codes, the demo script and deployment.
+> **New to the project?** To run the backend and frontend on your computer, including access codes, follow https://github.com/ofentse66759/Tharollo-AI/blob/main/LOCAL-SETUP.md. For the demo script and deployment, see https://github.com/ofentse66759/Tharollo-AI/blob/main/TEAM-GUIDE.md.
 
 ## Set up (once)
 
