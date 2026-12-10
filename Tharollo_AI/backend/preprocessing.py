@@ -18,9 +18,17 @@ ABBREVIATIONS = {
     "wifi": "wi fi",
 }
 
+# Covers noun and verb forms ("sexual harassment", "sexually harassed", "harassing me").
+# Deliberately avoids bare "abuse" / "threat" / "violence", which also describe funds,
+# exam threats or protest reports and would over-trigger the confidential pathway.
 SAFETY_TERMS = re.compile(
-    r"\b(?:gbv|gbvh|gender[ -]based violence|sexual (?:harassment|assault|violence|abuse)|"
-    r"rape|raped|stalking|domestic violence|physical assault|assaulted|death threats?)\b",
+    r"\b(?:gbvh?|gender[ -]?based violence|"
+    r"sexual(?:ly)? (?:harass\w*|assault\w*|violen\w*|abus\w*|exploit\w*)|"
+    r"harass(?:ed|es|ing|ment)|rap(?:e|ed|es|ing|ist)|molest\w*|grop(?:e|ed|ing)|"
+    r"stalk(?:ed|ing|er|s)?|domestic (?:violence|abuse)|"
+    r"physical(?:ly)? (?:assault\w*|attack\w*|abus\w*)|assaulted|"
+    r"death threats?|threat(?:s|ened)? to (?:kill|hurt|rape)|"
+    r"(?:touched|followed) me (?:without|against)|unsafe (?:at|in|on|walking))\b",
     re.IGNORECASE,
 )
 

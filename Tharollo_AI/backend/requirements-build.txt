@@ -1,0 +1,5 @@
+# Build-time only: rebuilding the model (scripts/rebuild_model.py) and exporting ONNX (scripts/export_onnx.py).
+# Install the CPU build of torch first: pip install torch --index-url https://download.pytorch.org/whl/cpu
+-r requirements-dev.txt
+sentence-transformers>=5.0,<7.0
+onnx>=1.17,<2.0

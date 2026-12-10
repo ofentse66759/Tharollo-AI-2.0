@@ -18,8 +18,9 @@ def historical_response_summary() -> dict[str, Any]:
     if not required.issubset(frame.columns):
         raise ValueError("The historical dataset is missing response-time fields.")
 
+    # Response delays are recorded on stakeholder-response rows, not grievance rows.
     observed = frame.loc[
-        frame["Table"].eq("Grievances") & frame["Validation_Status"].eq("Quote verified")
+        frame["Table"].eq("Stakeholder_Responses") & frame["Validation_Status"].eq("Quote verified")
     ].copy()
     observed["Response_Delay_Days_Reported"] = pd.to_numeric(
         observed["Response_Delay_Days_Reported"], errors="coerce"

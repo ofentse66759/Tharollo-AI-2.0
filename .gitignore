@@ -1,0 +1,22 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Local development database (SQLite; production uses Postgres via DATABASE_URL)
+**/.data/
+*.db
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build-time only: the PyTorch encoder is needed to rebuild/export, not to serve (the API uses onnx_encoder/).
+AIWhisperers_project/backend/model notebook/AI whisper EDA data/final_models/sentence_encoder/
+
+# Notebook side outputs
+.ipynb_checkpoints/
+tharollo_grievance_runtime.py

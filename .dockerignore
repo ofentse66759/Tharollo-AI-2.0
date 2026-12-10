@@ -1,0 +1,12 @@
+.git
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+*.ipynb
+**/sentence_encoder
+Tharollo_AI/tests
+Tharollo_AI/scripts
+**/.data
+*.db

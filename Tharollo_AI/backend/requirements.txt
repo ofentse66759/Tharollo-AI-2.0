@@ -1,7 +1,15 @@
+# Runtime only: what the deployed API needs. No PyTorch: the encoder runs on ONNX Runtime.
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 joblib>=1.4,<2.0
 numpy>=2.0,<3.0
 pandas>=2.2,<4.0
+# Must match the version that pickled semantic.joblib.
 scikit-learn==1.9.0
-sentence-transformers>=5.0,<7.0
+onnxruntime>=1.20,<2.0
+tokenizers>=0.20,<1.0
+# Website assistant (POST /assistant); only used when OPENAI_API_KEY and THAROLLO_ASSISTANT_MODEL are set.
+openai>=2.0,<3.0
+# Shared case store: SQLAlchemy Core with Postgres (psycopg 3) in production, SQLite locally.
+sqlalchemy>=2.0,<3.0
+psycopg[binary]>=3.2,<4.0

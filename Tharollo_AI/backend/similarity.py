@@ -59,13 +59,7 @@ def _historical_index() -> tuple[pd.DataFrame, np.ndarray]:
         raise ValueError("No quote-verified historical grievances are available for matching.")
 
     _classifier, encoder = load_model()
-    vectors = encoder.encode(
-        selected["_normalised"].tolist(),
-        batch_size=32,
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False,
-    )
+    vectors = encoder.encode(selected["_normalised"].tolist())
     # Retain categories only. The historical quote text is not returned by API.
     return selected[["Grievance_Category"]], np.asarray(vectors, dtype=np.float32)
 
@@ -76,9 +70,7 @@ def similar_themes(text: str, limit: int = 3) -> dict[str, Any]:
         raise ValueError("Enter at least three characters to compare historical themes.")
     rows, index = _historical_index()
     _classifier, encoder = load_model()
-    query_vector = encoder.encode(
-        [query], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
-    )[0]
+    query_vector = encoder.encode([query])[0]
     scores = index @ query_vector
     best = np.argsort(scores)[::-1][: max(1, min(limit, 5))]
     result = []

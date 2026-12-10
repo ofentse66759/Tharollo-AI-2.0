@@ -9,8 +9,8 @@ from typing import Any
 
 import joblib
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
+from .onnx_encoder import OnnxSentenceEncoder, TextEncoder
 from .preprocessing import normalize_text, requests_safety_support
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -45,19 +45,18 @@ def model_directory() -> Path:
 
 
 @lru_cache(maxsize=1)
-def load_model() -> tuple[Any, SentenceTransformer]:
+def load_model() -> tuple[Any, TextEncoder]:
     directory = model_directory()
     classifier_path = directory / "semantic.joblib"
-    encoder_path = directory / "sentence_encoder"
-    if not classifier_path.is_file() or not encoder_path.is_dir():
+    encoder_path = directory / "onnx_encoder"
+    if not classifier_path.is_file() or not (encoder_path / "model.onnx").is_file():
         raise FileNotFoundError(
-            "Model artifacts are missing. Set THAROLLO_MODEL_DIR to the folder "
-            "containing semantic.joblib and sentence_encoder/."
+            "Model artifacts are missing. Set THAROLLO_MODEL_DIR to the folder containing "
+            "semantic.joblib and onnx_encoder/ (see scripts/export_onnx.py)."
         )
 
     classifier = joblib.load(classifier_path)
-    encoder = SentenceTransformer(str(encoder_path), device="cpu", local_files_only=True)
-    return classifier, encoder
+    return classifier, OnnxSentenceEncoder(encoder_path)
 
 
 def _map_labels(labels: list[str]) -> list[str]:
@@ -84,9 +83,7 @@ def classify(text: str) -> dict[str, Any]:
         }
 
     classifier, encoder = load_model()
-    vector = encoder.encode(
-        [cleaned], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False
-    )
+    vector = encoder.encode([cleaned])
     scores = np.asarray(classifier.decision_function(vector))[0]
     top_indices = np.argsort(scores)[::-1][:3]
     raw_suggestions = [str(classifier.classes_[index]) for index in top_indices]
@@ -96,6 +93,10 @@ def classify(text: str) -> dict[str, Any]:
         raw_suggestions = ["Safety & GBV"] + [
             label for label in raw_suggestions if label != "Safety & GBV"
         ]
+    elif raw_suggestions[0] != "Safety & GBV":
+        # A low-ranked safety guess must not pre-tick GBV/Campus safety: the frontend
+        # treats those as confidential, so an unrelated report would be hidden.
+        raw_suggestions = [label for label in raw_suggestions if label != "Safety & GBV"]
     suggested_categories = _map_labels(raw_suggestions)
     categories = suggested_categories[:]
     if sensitive:

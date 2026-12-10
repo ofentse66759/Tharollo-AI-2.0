@@ -1,0 +1,54 @@
+# Render Blueprint for the Tharollo AI API and its Postgres database. In Render: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: tharollo-ai-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # ~315 MB measured locally; "starter" (512 MB) fits. The free plan also fits but sleeps when idle (slow first request).
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: THAROLLO_ALLOWED_ORIGINS
+        sync: false   # your Netlify URL, e.g. https://tharollo-ai.netlify.app
+      # Shared case store
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tharollo-db
+          property: connectionString   # internal URL: only Render services in this region can reach it
+      - key: THAROLLO_SESSION_SECRET
+        generateValue: true            # signs sign-in sessions; keep it stable or everyone is signed out
+      - key: THAROLLO_SEED_DEMO
+        value: "true"                  # load the fictional demo cases into an empty database
+      # Access codes for staff roles. A role with no code cannot sign in. Share each code only with that team.
+      - key: THAROLLO_CODE_SRC
+        sync: false
+      - key: THAROLLO_CODE_MANAGEMENT
+        sync: false
+      - key: THAROLLO_CODE_STAKEHOLDER
+        sync: false
+      - key: THAROLLO_CODE_SASRIA
+        sync: false
+      - key: THAROLLO_CODE_ADMIN
+        sync: false
+      # Website assistant
+      - key: OPENAI_API_KEY
+        sync: false   # secret: set in the Render dashboard, never in git
+      - key: THAROLLO_ASSISTANT_MODEL
+        sync: false
+      - key: THAROLLO_ASSISTANT_PER_MINUTE
+        value: "6"
+      - key: THAROLLO_ASSISTANT_PER_DAY
+        value: "60"
+      - key: THAROLLO_ASSISTANT_DAILY_TOTAL
+        value: "2000"
+
+databases:
+  - name: tharollo-db
+    databaseName: tharollo
+    user: tharollo
+    region: frankfurt     # same region as the API, so it connects over Render's private network
+    # Paid plan: Render's free Postgres is deleted 30 days after creation. Change to "free" for a short demo.
+    plan: basic-256mb
+    ipAllowList: []       # no access from the internet; only Render services
